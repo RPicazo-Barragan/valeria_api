@@ -34,7 +34,24 @@ async function getFault(req, res) {
   }
 }
 
+async function createFault(req, res) {
+  const data = req.body
+
+  try {
+    const fault = await faultService.createFault(data)
+
+    res.status(201).json(fault)
+  } catch (error) {
+    console.error(error)
+
+    res.status(500).json({
+      message: 'Internal Server Error',
+    })
+  }
+}
+
 module.exports = {
   getAllFaults,
   getFault,
+  createFault,
 }
