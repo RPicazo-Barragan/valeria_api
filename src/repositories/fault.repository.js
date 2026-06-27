@@ -37,7 +37,7 @@ async function createFault(data) {
     duracion,
     refaccion,
     fecha_f,
-    fecha
+    fecha,
   } = data
 
   const query = `
@@ -73,8 +73,50 @@ async function createFault(data) {
     duracion,
     refaccion,
     fecha_f,
-    fecha
+    fecha,
   ])
+
+  return result.rows[0]
+}
+
+//Update fault
+
+async function updateFault(data) {
+  const { desc_m, desc_t, refaccion, fin, duracion, fecha_f, id } = data
+
+  const query = `
+        UPDATE faults
+        SET
+        desc_m = $1,
+        desc_t = $2,
+        refaccion = $3,
+        fin = $4,
+        duracion = $5,
+        fecha_f = $6
+        WHERE "ID" = $7
+        returning *;
+    `
+  const result = await pool.query(query, [
+    desc_m,
+    desc_t,
+    refaccion,
+    fin,
+    duracion,
+    fecha_f,
+    id,
+  ])
+  return result.rows[0]
+}
+
+async function deleteFault(id) {
+  const query = `
+        DELETE
+        FROM faults
+        where "ID" = $1
+        RETURNING *;
+    `
+
+  const result = await pool.query(query, [id])
 
   return result.rows[0]
 }
@@ -83,4 +125,6 @@ module.exports = {
   findAll,
   findById,
   createFault,
+  updateFault,
+  deleteFault
 }
