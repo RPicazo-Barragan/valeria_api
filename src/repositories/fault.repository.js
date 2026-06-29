@@ -25,20 +25,7 @@ async function findById(id) {
 }
 
 async function createFault(data) {
-  const {
-    uap,
-    zap,
-    estacion,
-    desc_m,
-    clasificacion,
-    desc_t,
-    inicio,
-    fin,
-    duracion,
-    refaccion,
-    fecha_f,
-    fecha,
-  } = data
+  const { uap, zap, estacion, desc_m, clasificacion, inicio, fecha } = data
 
   const query = `
         INSERT INTO faults (
@@ -47,16 +34,11 @@ async function createFault(data) {
         estacion,
         desc_m,
         clasificacion,
-        desc_t,
         inicio,
-        fin,
-        duracion,
-        refaccion,
-        fecha_f,
         fecha
         )
         VALUES (
-        $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12
+        $1,$2,$3,$4,$5,$6,NOW()
         )
         RETURNING *;
     `
@@ -67,13 +49,7 @@ async function createFault(data) {
     estacion,
     desc_m,
     clasificacion,
-    desc_t,
     inicio,
-    fin,
-    duracion,
-    refaccion,
-    fecha_f,
-    fecha,
   ])
 
   return result.rows[0]
@@ -126,5 +102,5 @@ module.exports = {
   findById,
   createFault,
   updateFault,
-  deleteFault
+  deleteFault,
 }

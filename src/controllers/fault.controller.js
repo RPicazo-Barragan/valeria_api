@@ -39,7 +39,6 @@ async function createFault(req, res) {
 
   try {
     const fault = await faultService.createFault(data)
-
     res.status(201).json(fault)
   } catch (error) {
     console.error(error)
@@ -114,5 +113,5 @@ module.exports = {
   getFault,
   createFault,
   updateFault,
-  deleteFault
+  deleteFault,
 }
