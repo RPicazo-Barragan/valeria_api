@@ -8,6 +8,7 @@ router.get('/', faultController.getAllFaults)
 router.get('/:id', faultController.getFault)
 router.post('/', faultController.createFault)
 router.patch('/:id', faultController.updateFault)
-router.delete('/:id',faultController.deleteFault)
+router.delete('/:id', faultController.deleteFault)
+router.patch('/:id/machine-restored', faultController.machineRestored)
 
 module.exports = router
