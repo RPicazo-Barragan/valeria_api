@@ -108,10 +108,25 @@ async function deleteFault(req, res) {
   }
 }
 
+async function machineRestored(req, res) {
+  try {
+    const { id } = req.params
+
+    const fault = await faultService.machineRestored(id)
+
+    return res.status(200).json(fault)
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    })
+  }
+}
+
 module.exports = {
   getAllFaults,
   getFault,
   createFault,
   updateFault,
   deleteFault,
+  machineRestored,
 }

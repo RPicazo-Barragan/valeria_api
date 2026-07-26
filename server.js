@@ -1,16 +1,35 @@
 require('dotenv').config()
 
-const testConnection = require('./src/database/testConection')
-const telegramService = require('./src/services/telegram.service')
-
 const app = require('./src/app')
 
+const testConnection = require('./src/database/testConection')
+const telegramService = require('./src/services/telegram.service')
+const telegramCallbackService = require('./src/services/telegramCallback.service')
+const conversationService = require('./src/services/conversation.service')
+
 const PORT = process.env.PORT || 3000
+const message = '🚀 Hola comienzo a capturar producción'
+const chat_id = 1125114450
+
+telegramService.bot.on('callback_query', async query => {
+  await telegramCallbackService.handleCallback(query)
+})
+
+telegramService.bot.on('message', async msg => {
+  if (!msg.text) return
+
+  if (msg.text.startsWith('/')) return
+
+  try {
+    await conversationService.handleMessage(msg.chat.id, msg.text)
+    console.log('📨 Mensaje:', msg.text)
+  } catch (error) {
+    console.error(error)
+  }
+})
 
 async function start() {
-  await telegramService.sendMessage(
-    '🚀 Hola comienzo a capturar producción'
-  )
+  await telegramService.sendMessage(chat_id, message)
 }
 
 start()

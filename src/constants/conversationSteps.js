@@ -1,0 +1,8 @@
+const ConversationSteps = {
+  WAITING_PROBLEM: 'WAITING_PROBLEM',
+  WAITING_SOLUTION: 'WAITING_SOLUTION',
+  WAITING_SPARE_PART: 'WAITING_SPARE_PART',
+  FINISHED: 'FINISHED',
+}
+
+module.exports = ConversationSteps

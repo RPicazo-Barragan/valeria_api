@@ -1,4 +1,5 @@
 const faultRepository = require('../repositories/fault.repository')
+const conversationRepository = require('../repositories/conversation.repository')
 const telegramService = require('./telegram.service')
 const { formatTime } = require('../utils/date')
 
@@ -13,6 +14,19 @@ async function getFault(id) {
 async function createFault(data) {
   const fault = await faultRepository.createFault(data)
   const hora = formatTime(fault.fecha)
+  const options = {
+    reply_markup: {
+      inline_keyboard: [
+        [
+          {
+            text: '🟢 Atender',
+            callback_data: `ATTEND_${fault.ID}`,
+          },
+        ],
+      ],
+    },
+  }
+  const chat_id = 1125114450
   const message = `
   🚨 He detectado un paro en ${fault.estacion} 🚨
 
@@ -20,7 +34,7 @@ async function createFault(data) {
      🏭 Estación: ${fault.estacion}
      ⚠️ Problema: ${fault.desc_m}
      🕒 Inicio: ${hora}`
-  await telegramService.sendMessage(message)
+  await telegramService.sendMessage(chat_id, message, options)
 
   return fault
 }
@@ -33,10 +47,73 @@ async function deleteFault(id) {
   return await faultRepository.deleteFault(id)
 }
 
+async function assignFault(faultId, technician, query) {
+  const fault = await faultRepository.assignFault({
+    faultId,
+    telegramUserId: technician.id,
+    technicianName: technician.first_name,
+  })
+  if (!fault) {
+    await telegramService.sendMessage(
+      technician.id,
+      '❌ Esta orden ya fue tomada por otro técnico.'
+    )
+    return
+  }
+  const hora = formatTime(fault.fecha)
+  const message = `
+  🚨He detectado un paro en ${fault.estacion}🚨
+
+  🆔 ID: ${fault.ID}
+  👨‍🔧 Atendida por: ${fault.technician_name}
+  🕒 Inicio: ${hora}
+
+  🟡 Estado: En reparación`
+
+  await telegramService.editMessage(
+    query.message.chat.id,
+    query.message.message_id,
+    message
+  )
+
+  return fault
+}
+
+async function machineRestored(faultId) {
+  const fault = await faultRepository.machineRestored(faultId)
+  if (!fault) {
+    await telegramService.sendMessage(
+      technician.id,
+      '❌ Ha habido un problema técnico.'
+    )
+    return
+  }
+  const conversation = await conversationRepository.createConversation({
+    chat_id: fault.telegram_user_id,
+    fault_id: fault.ID,
+    step: 'WAITING_PROBLEM',
+    status: 'ACTIVE',
+  })
+
+  await telegramService.sendMessage(
+    fault.telegram_user_id,
+
+    `🆔 ID: ${fault.ID}
+  🔧 La máquina ya fue restablecida.
+  Ahora necesito documentar la reparación.
+    
+❓¿Cuál fue el problema encontrado?`
+  )
+
+  return fault
+}
+
 module.exports = {
   getAllFaults,
   getFault,
   createFault,
   updateFault,
   deleteFault,
+  assignFault,
+  machineRestored,
 }
