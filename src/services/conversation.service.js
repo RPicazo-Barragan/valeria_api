@@ -89,6 +89,38 @@ async function handleSparePart(conversation, message) {
 
   const fault = await faultRepository.findById(conversation.fault_id)
 
+  //Mensaje de actualización al grupo
+  const groupMessage = `
+🚨 Paro en ${fault.estacion} reestablecido 🚨
+
+🆔 ID: ${fault.ID}
+
+👨‍🔧 Atendida por: 
+${fault.technician_name}
+
+⚠ Problema:
+${fault.desc_t}
+
+🔧 Solución:
+${fault.solucion}
+
+🧰 Refacción:
+${fault.refaccion ?? 'No utilizada'}
+
+⏱ Duración:
+${fault.duracion} min
+
+🟢 Estado: Cerrada
+`
+const chat_id = -1004389838638
+
+  await telegramService.editMessage(
+    chat_id,
+    fault.group_message_id,
+    groupMessage
+  )
+
+  //Mensaje al tecnico
   await telegramService.sendMessage(
     conversation.chat_id,
     `✅ Reparación registrada

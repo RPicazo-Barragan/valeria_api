@@ -9,10 +9,19 @@ const conversationService = require('./src/services/conversation.service')
 
 const PORT = process.env.PORT || 3000
 const message = '🚀 Hola comienzo a capturar producción'
-const chat_id = 1125114450
+const chat_id = -1004389838638
 
 telegramService.bot.on('callback_query', async query => {
   await telegramCallbackService.handleCallback(query)
+})
+
+telegramService.bot.on('message', msg => {
+  console.log('================================')
+  console.log('Chat ID:', msg.chat.id)
+  console.log('Tipo:', msg.chat.type)
+  console.log('Título:', msg.chat.title)
+  console.log('Usuario:', msg.from.first_name)
+  console.log('Texto:', msg.text)
 })
 
 telegramService.bot.on('message', async msg => {

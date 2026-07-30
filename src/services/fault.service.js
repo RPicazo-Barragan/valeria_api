@@ -26,7 +26,7 @@ async function createFault(data) {
       ],
     },
   }
-  const chat_id = 1125114450
+  const chat_id = -1004389838638
   const message = `
   🚨 He detectado un paro en ${fault.estacion} 🚨
 
@@ -34,7 +34,14 @@ async function createFault(data) {
      🏭 Estación: ${fault.estacion}
      ⚠️ Problema: ${fault.desc_m}
      🕒 Inicio: ${hora}`
-  await telegramService.sendMessage(chat_id, message, options)
+  const telegramMessage = await telegramService.sendMessage(chat_id, message, options)
+
+  console.log('prueba29: ', telegramMessage.message_id,fault.ID)
+
+  await faultRepository.updateFault({
+        id: fault.ID,
+        group_message_id: telegramMessage.message_id,
+  })
 
   return fault
 }

@@ -1,4 +1,4 @@
 module.exports = {
     token: process.env.TELEGRAM_BOT_TOKEN,
-    chatId: process.env.TELEGRAM_CHAT_ID
+    chatId: process.env.TELEGRAM_GROUP_ID
 }
