@@ -6,6 +6,7 @@ const testConnection = require('./src/database/testConection')
 const telegramService = require('./src/services/telegram.service')
 const telegramCallbackService = require('./src/services/telegramCallback.service')
 const conversationService = require('./src/services/conversation.service')
+const telegramMessageService = require('./src/services/telegramMessageService')
 
 const PORT = process.env.PORT || 3000
 const message = '🚀 Hola comienzo a capturar producción'
@@ -30,7 +31,8 @@ telegramService.bot.on('message', async msg => {
   if (msg.text.startsWith('/')) return
 
   try {
-    await conversationService.handleMessage(msg.chat.id, msg.text)
+    //await conversationService.handleMessage(msg.chat.id, msg.text)
+    await telegramMessageService.handleMessage(msg)
     console.log('📨 Mensaje:', msg.text)
   } catch (error) {
     console.error(error)
@@ -45,5 +47,5 @@ start()
 testConnection()
 
 app.listen(PORT, () => {
-  console.log(`🚀 ValeRIA ejecutándose en el puerto ${PORT}`)
+  console.log(`🚀 Stella ejecutándose en el puerto ${PORT}`)
 })
