@@ -7,8 +7,16 @@ async function getAllFaults() {
   return await faultRepository.findAll()
 }
 
+async function getTodayFaults() {
+  return await faultRepository.findTodayFaults()
+}
+
 async function getFault(id) {
   return await faultRepository.findById(id)
+}
+
+async function getFaultsByStation(station) {
+  return await faultRepository.findByStation(station)
 }
 
 async function createFault(data) {
@@ -34,13 +42,17 @@ async function createFault(data) {
      🏭 Estación: ${fault.estacion}
      ⚠️ Problema: ${fault.desc_m}
      🕒 Inicio: ${hora}`
-  const telegramMessage = await telegramService.sendMessage(chat_id, message, options)
+  const telegramMessage = await telegramService.sendMessage(
+    chat_id,
+    message,
+    options
+  )
 
-  console.log('prueba29: ', telegramMessage.message_id,fault.ID)
+  console.log('prueba29: ', telegramMessage.message_id, fault.ID)
 
   await faultRepository.updateFault({
-        id: fault.ID,
-        group_message_id: telegramMessage.message_id,
+    id: fault.ID,
+    group_message_id: telegramMessage.message_id,
   })
 
   return fault
@@ -117,10 +129,12 @@ async function machineRestored(faultId) {
 
 module.exports = {
   getAllFaults,
+  getTodayFaults,
   getFault,
   createFault,
   updateFault,
   deleteFault,
   assignFault,
   machineRestored,
+  getFaultsByStation,
 }

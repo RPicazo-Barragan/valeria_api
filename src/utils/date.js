@@ -6,6 +6,21 @@ function formatTime(date) {
     })
 }
 
+function formatDate(date) {
+
+    if (!date) return 'Sin fecha'
+
+    const fecha = new Date(date)
+
+    return fecha.toLocaleDateString('es-MX', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    })
+}
+
+
 module.exports = {
-    formatTime
+    formatTime,
+    formatDate
 }

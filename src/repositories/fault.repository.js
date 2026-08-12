@@ -12,6 +12,19 @@ async function findAll() {
   return result.rows
 }
 
+async function findTodayFaults() {
+  const query = `
+        SELECT *
+        FROM faults
+        WHERE DATE("fecha") = CURRENT_DATE
+        ORDER BY "ID";
+    `
+
+  const result = await pool.query(query)
+
+  return result.rows
+}
+
 async function findById(id) {
   const query = `
         SELECT *
@@ -162,6 +175,19 @@ async function machineRestored(faultId) {
   return result.rows[0]
 }
 
+async function findByStation(station) {
+  const query = `
+        SELECT *
+        FROM faults
+        WHERE UPPER(estacion) = UPPER($1)
+        ORDER BY "ID" DESC;
+    `
+
+  const result = await pool.query(query, [station])
+
+  return result.rows
+}
+
 module.exports = {
   findAll,
   findById,
@@ -170,4 +196,6 @@ module.exports = {
   deleteFault,
   assignFault,
   machineRestored,
+  findTodayFaults,
+  findByStation,
 }
