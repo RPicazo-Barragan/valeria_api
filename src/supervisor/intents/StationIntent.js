@@ -1,6 +1,9 @@
 const telegramService = require('../../services/telegram.service')
 const faultService = require('../../services/fault.service')
+const contextService = require('../../services/context.service')
 const stations = require('../../constants/station')
+
+
 const { normalize } = require('../../utils/normalizeText')
 const { formatDate } = require('../../utils/date')
 
@@ -31,14 +34,19 @@ async function execute(msg) {
     )
   }
 
+  contextService.set(msg.chat.id, {
+    lastStation: station,
+    lastIntent: 'stationFault',
+  })
+
+  console.log('ContextService:', contextService.get(msg.chat.id))
+
   let response = `📍 ${station}\n`
   response += `━━━━━━━━━━━━━━━━\n\n`
   response += `📊 Total: ${faults.length}\n\n`
 
   faults.forEach(fault => {
-
     const fecha = formatDate(fault.fecha)
-
 
     const status = fault.fecha_f ? '🟢 Restablecida' : '🔴 Activa'
 

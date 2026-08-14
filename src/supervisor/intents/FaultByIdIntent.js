@@ -1,13 +1,17 @@
 const telegramService = require('../../services/telegram.service')
 const faultService = require('../../services/fault.service')
+const contextService = require('../../services/context.service')
+
 const { normalize } = require('../../utils/normalizeText')
-const { formatTime } = require('../../utils/date')
 const { formatDate } = require('../../utils/date')
 
-function canHandle(text) {
+function canHandle(text, context) {
   const message = normalize(text)
+  const explicit = /(falla)\s*#?\d+/i.test(message)
 
-  return /(falla)\s*#?\d+/i.test(message)
+  const contextual = context?.lastStation && /^\D*\d+\D*$/.test(message)
+
+  return explicit || contextual
 }
 
 async function execute(msg) {
@@ -33,8 +37,16 @@ async function execute(msg) {
     )
   }
 
-  const status = fault.fecha_f ? '🟢 RESTABLECIDA' : '🔴 ACTIVA'
+  contextService.set(msg.chat.id, {
+    lastFaultId: fault.ID,
+    lastStation: fault.estacion,
+    lastStatus: fault.fecha_f ? 'RESTABLECIDA' : 'ACTIVA',
+    lastIntent: 'faultById',
+  })
 
+  console.log('ContextService: ', contextService.get(msg.chat.id))
+
+  const status = fault.fecha_f ? '🟢 RESTABLECIDA' : '🔴 ACTIVA'
   const duration = fault.duracion ? `${fault.duracion} min` : 'En curso'
   const fecha = formatDate(fault.fecha)
 
