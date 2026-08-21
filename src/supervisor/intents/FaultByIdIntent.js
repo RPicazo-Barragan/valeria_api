@@ -65,6 +65,8 @@ ${fault.desc_t || 'Sin descripción'}
 
 👤 Técnico: ${fault.technician_name || 'Sin asignar'}
 
+🛠️ Solución: ${fault.solucion || 'Ninguna'}
+
 🔧 Refacción: ${fault.refaccion || 'Ninguna'}
 
 ⏱️ Duración: ${duration}

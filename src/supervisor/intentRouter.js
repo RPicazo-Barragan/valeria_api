@@ -2,6 +2,7 @@ const telegramService = require('../services/telegram.service')
 const contextService = require('../services/context.service')
 
 const GreetingIntent = require('./intents/GreetingIntent')
+const AnalyticsIntent = require('./intents/AnalitycsIntent')
 const FaultsIntent = require('./intents/FaultIntent')
 const CourtesyIntent = require('./intents/CourtesyIntent')
 const FaultByIdIntent = require('./intents/FaultByIdIntent')
@@ -9,6 +10,7 @@ const StationIntent = require('./intents/StationIntent')
 
 const intents = [
   GreetingIntent,
+  AnalyticsIntent,
   StationIntent,
   FaultByIdIntent,
   FaultsIntent,
